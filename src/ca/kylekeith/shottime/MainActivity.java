@@ -182,11 +182,11 @@ public final class MainActivity extends Activity {
                 if (request.isForMainFrame() && view == web && "shottime://share-csv".equals(request.getUrl().toString())) shareCSV();
                 if (request.isForMainFrame() && "shottime://print".equals(request.getUrl().toString())) printList();
                 if (request.isForMainFrame() && "shottime".equals(request.getUrl().getScheme()) && "voice".equals(request.getUrl().getHost()) && view == web) voiceCommand(request.getUrl());
-                if (view == web && request.isForMainFrame() && request.hasGesture() && ChartLinks.allowed(request.getUrl().toString())) {
+                if (view == web && request.isForMainFrame() && request.hasGesture() && (ChartLinks.allowed(request.getUrl().toString()) || "https://developers.openai.com/api/docs/guides/your-data".equals(request.getUrl().toString()) || "https://openai.com/policies/privacy-policy/".equals(request.getUrl().toString()) || "mailto:blacklabndt@gmail.com".equals(request.getUrl().toString()))) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()).addCategory(Intent.CATEGORY_BROWSABLE));
                     } catch (android.content.ActivityNotFoundException | SecurityException e) {
-                        Toast.makeText(MainActivity.this,"No browser available to open the chart link.",Toast.LENGTH_LONG).show();
+                        Toast.makeText(MainActivity.this,"No app available to open this link.",Toast.LENGTH_LONG).show();
                     }
                 }
                 return true;

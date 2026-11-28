@@ -1,4 +1,4 @@
-param([string]$SdkRoot=$env:ANDROID_HOME, [string]$JavaHome=$env:JAVA_HOME)
+param([string]$SdkRoot=$env:ANDROID_HOME, [string]$JavaHome=$env:JAVA_HOME, [string]$ApplicationId='ca.kylekeith.shottime')
 $ErrorActionPreference='Stop'
 if (-not $SdkRoot) { $SdkRoot=Join-Path $env:LOCALAPPDATA 'Android/Sdk' }
 if (-not $JavaHome) { $JavaHome=[Environment]::GetEnvironmentVariable('JAVA_HOME','Machine') }
@@ -19,7 +19,21 @@ try {
     $dist=Join-Path $PSScriptRoot 'dist'
     New-Item -ItemType Directory -Force $classes,$dex,$dist | Out-Null
     $unsigned=Join-Path $build 'unsigned.apk'
-    Run-Tool (Join-Path $buildTools 'aapt.exe') @('package','-f','-M','AndroidManifest.xml','-S','res','-A','assets','-I',$platform,'-F',$unsigned)
+    if($ApplicationId -notmatch '^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$'){throw 'Invalid Android application ID'}
+    [xml]$packageManifest=Get-Content AndroidManifest.xml
+    $sourcePackage=$packageManifest.manifest.package
+    $androidNs='http://schemas.android.com/apk/res/android'
+    foreach($component in $packageManifest.manifest.application.ChildNodes){
+        if($component -is [System.Xml.XmlElement]){
+            $className=$component.GetAttribute('name',$androidNs)
+            if($className.StartsWith('.')){$component.SetAttribute('name',$androidNs,$sourcePackage+$className) | Out-Null}
+        }
+    }
+    $packageManifest.manifest.SetAttribute('package',$ApplicationId)
+    $packageManifest.manifest.application.provider.SetAttribute('authorities',$androidNs,$ApplicationId+'.csv') | Out-Null
+    $manifestPath=Join-Path $build 'AndroidManifest.xml'
+    $packageManifest.Save($manifestPath)
+    Run-Tool (Join-Path $buildTools 'aapt.exe') @('package','-f','-M',$manifestPath,'-S','res','-A','assets','-I',$platform,'-F',$unsigned)
     $sources=@(Get-ChildItem -LiteralPath 'src' -Recurse -Filter '*.java' -File | ForEach-Object FullName)
     Run-Tool (Join-Path $JavaHome 'bin/javac.exe') (@('-source','8','-target','8','-classpath',$platform,'-d',$classes)+$sources)
     $classFiles=@(Get-ChildItem -LiteralPath $classes -Recurse -Filter '*.class' -File | ForEach-Object FullName)

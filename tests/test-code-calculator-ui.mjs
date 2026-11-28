@@ -9,7 +9,13 @@ try{
  await p.route('https://shottime.local/**',async r=>r.fulfill({body:await loadApp(),contentType:'text/html'}));
  await p.goto('https://shottime.local/');
  await p.locator('#app-menu-button').click();
- assert.deepEqual(await p.locator('#app-menu nav button').allTextContents(),['Shot Time Calc','Custom Shot','Pipe Schedule Chart','Code Calculator','Unsharpness Calculator','QC Notes']);
+ assert.deepEqual(await p.locator('#app-menu nav button').allTextContents(),['Shot Time Calc','Custom Shot','Pipe Schedule Chart','Code Calculator','Unsharpness Calculator','QC Notes','Privacy policy']);
+ await p.locator('#nav-privacy').click();
+ assert.ok(await p.locator('#privacy-dialog').isVisible());
+ assert.match(await p.locator('#privacy-dialog').textContent(),/Phone only/);
+ await p.locator('#close-privacy').click();
+ assert.ok(await p.locator('#privacy-dialog').isHidden());
+ await p.locator('#app-menu-button').click();
  await p.locator('#nav-code').click();
  assert.ok(await p.locator('#code-calculator').isVisible());
  assert.ok(!await p.locator('#calculator-screen').isVisible());

@@ -1,3 +1,7 @@
+## Privacy policy menu - 1.102
+
+Privacy policy is the last hamburger-menu option. It opens the bundled policy offline in a scrollable dialog; Close and Android Back preserve the underlying screen. Contact and OpenAI policy links open in an external app. The embedded policy matches PRIVACY-POLICY.html; update both when privacy practices change.
+
 # RT Helper
 
 
